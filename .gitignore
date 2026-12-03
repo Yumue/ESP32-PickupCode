@@ -1,0 +1,19 @@
+# ESP-IDF build
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/managed_components/
+*.log
+firmware/build_popup.log
+
+# Local secrets
+firmware/main/secrets.h
+
+# Editor / Python
+.vscode/
+__pycache__/
+*.pyc
+
+# Local packages
+*.zip
+

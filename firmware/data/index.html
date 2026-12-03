@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f1ea">
+<title>取件码</title>
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --paper: #fffdf8;
+    --ink: #1f2328;
+    --muted: #6b7280;
+    --line: #d9d2c5;
+    --red: #b42318;
+    --red-soft: #fef3f2;
+    --green: #18794e;
+    --shadow: 0 8px 24px rgba(31, 35, 40, .08);
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 8px 0 18px; }
+  h1 { margin: 0; font-size: 28px; letter-spacing: .04em; }
+  .sub { margin-top: 4px; color: var(--muted); font-size: 13px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--line); background: var(--paper);
+    border-radius: 999px; padding: 6px 10px; font-size: 12px; color: var(--muted);
+    white-space: nowrap;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+  .card {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 18px;
+    box-shadow: var(--shadow); padding: 18px;
+  }
+  .add-card { margin-bottom: 18px; }
+  .card h2 { margin: 0 0 12px; font-size: 16px; }
+  form { display: grid; grid-template-columns: 2fr 2fr 1fr auto; gap: 8px; }
+  input {
+    width: 100%; border: 1px solid var(--line); border-radius: 12px;
+    background: #fff; color: var(--ink); padding: 12px 12px; font-size: 16px;
+    outline: none; min-width: 0;
+  }
+  input:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(31,35,40,.08); }
+  button {
+    border: 1px solid var(--ink); background: var(--ink); color: #fff;
+    border-radius: 12px; padding: 11px 14px; font-size: 14px; cursor: pointer;
+    white-space: nowrap;
+  }
+  button:disabled { opacity: .5; cursor: default; }
+  button.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+  button.danger { background: transparent; color: var(--red); border-color: #f0c8c2; }
+  button.small { padding: 7px 10px; border-radius: 9px; font-size: 12px; }
+  .hint { margin: 10px 2px 0; color: var(--muted); font-size: 12px; }
+  .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 20px 2px 10px; }
+  .section-head h2 { margin: 0; font-size: 16px; }
+  .section-head .count { color: var(--muted); font-size: 12px; }
+  .list { display: grid; gap: 10px; }
+  .item {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
+    padding: 14px; display: grid; grid-template-columns: 1fr auto; gap: 10px 14px;
+  }
+  .item.latest { border: 2px solid var(--red); padding: 13px; }
+  .item.picked { opacity: .62; }
+  .code { font-size: 30px; font-weight: 750; letter-spacing: .06em; line-height: 1.15; word-break: break-all; }
+  .item.latest .code { color: var(--red); }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 12px; color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .tag { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; font-size: 11px; color: var(--muted); }
+  .tag.latest { border-color: #f0c8c2; background: var(--red-soft); color: var(--red); }
+  .actions { display: flex; flex-direction: column; gap: 6px; align-items: stretch; justify-content: center; }
+  .empty { color: var(--muted); text-align: center; padding: 32px 8px; }
+  .push { margin-top: 18px; }
+  .push code, .push pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px; background: #f7f4ec; border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .push code { padding: 2px 6px; }
+  .push pre { padding: 12px; overflow-x: auto; margin: 10px 0 0; }
+  .toast {
+    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(12px);
+    background: #1f2328; color: #fff; border-radius: 999px; padding: 9px 16px;
+    font-size: 13px; opacity: 0; pointer-events: none; transition: .2s ease;
+    max-width: calc(100vw - 32px); z-index: 20;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.err { background: var(--red); }
+  @media (max-width: 620px) {
+    form { grid-template-columns: 1fr 1fr; }
+    form button { grid-column: span 2; }
+    .item { grid-template-columns: 1fr; }
+    .actions { flex-direction: row; justify-content: flex-end; }
+    h1 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>取件码</h1>
+      <div class="sub">ESP32 墨水屏 · 网页录入与推送</div>
+      <div class="sub">mDNS：http://pickup.local/</div>
+    </div>
+    <div class="badge"><span class="dot"></span><span id="host">连接中</span></div>
+  </header>
+
+  <section class="card add-card">
+    <h2>录入一条取件码</h2>
+    <form id="addForm">
+      <input name="code" id="code" placeholder="取件码，如 8-2-3028" required
+             autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <input name="station" placeholder="驿站 / 柜机（可选）" autocomplete="off">
+      <input name="phone" placeholder="手机后四位" inputmode="numeric" maxlength="11" autocomplete="off">
+      <button type="submit" id="addBtn">添加</button>
+    </form>
+    <div class="hint">添加后墨水屏会自动刷新；三色屏整屏刷新约 15–20 秒。</div>
+  </section>
+
+  <div class="section-head">
+    <h2>待取</h2>
+    <div class="count" id="pendingCount">0 条</div>
+  </div>
+  <div class="list" id="pendingList"></div>
+
+  <div class="section-head">
+    <h2>已取</h2>
+    <button class="ghost small" id="clearBtn" type="button">清空已取</button>
+  </div>
+  <div class="list" id="pickedList"></div>
+
+  <section class="card push">
+    <h2>推送接口（给短信转发器 / 脚本用）</h2>
+    <div class="hint">网页录入不需要 token；外部推送必须带 token。token 在固件 <code>config.h</code> 的 <code>PUSH_TOKEN</code> 里改。</div>
+    <pre>curl -X POST "http://&lt;ESP32-IP&gt;/api/push" \
+  -d "code=8-2-3028" \
+  -d "station=菜鸟驿站" \
+  -d "phone=1234" \
+  -d "token=YOUR_TOKEN"</pre>
+    <div class="hint">接口是 <code>application/x-www-form-urlencoded</code>，返回 JSON。后续接短信转发只改推送端，不动固件。</div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const pendingList = $("pendingList");
+  const pickedList = $("pickedList");
+  const pendingCount = $("pendingCount");
+  const toast = $("toast");
+  let toastTimer = 0;
+  let loading = false;
+
+  $("host").textContent = location.host || "ESP32";
+
+  function showToast(message, isError) {
+    toast.textContent = message;
+    toast.className = "toast show" + (isError ? " err" : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.className = "toast"; }, 2600);
+  }
+
+  async function api(path, data) {
+    const options = { method: "GET", cache: "no-store" };
+    if (data) {
+      options.method = "POST";
+      options.headers = { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" };
+      options.body = new URLSearchParams(data).toString();
+    }
+    const response = await fetch(path, options);
+    let body;
+    try { body = await response.json(); } catch (_) { body = {}; }
+    if (!response.ok || body.ok === false) {
+      throw new Error(body.error || ("HTTP " + response.status));
+    }
+    return body;
+  }
+
+  function timeText(created) {
+    if (!created || created < 1700000000) return "刚刚";
+    const d = new Date(created * 1000);
+    const pad = (n) => String(n).padStart(2, "0");
+    return (d.getMonth() + 1) + "-" + pad(d.getDate()) + " " +
+           pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function renderItem(item, latest) {
+    const row = el("div", "item" + (latest ? " latest" : "") +
+                         (item.status === 1 ? " picked" : ""));
+
+    const main = el("div");
+    main.appendChild(el("div", "code", item.code || "(空)"));
+
+    const meta = el("div", "meta");
+    if (item.station) meta.appendChild(el("span", "", item.station));
+    if (item.phone) meta.appendChild(el("span", "", "尾号 " + item.phone));
+    meta.appendChild(el("span", "", timeText(item.created)));
+    meta.appendChild(el("span", "tag" + (latest ? " latest" : ""),
+                         item.source === 1 ? "推送" : "手动"));
+    if (latest) meta.appendChild(el("span", "tag latest", "最新"));
+    main.appendChild(meta);
+
+    const actions = el("div", "actions");
+    if (item.status === 0) {
+      const picked = el("button", "ghost small", "标记已取");
+      picked.type = "button";
+      picked.addEventListener("click", () => act("/api/pick", { id: item.id, picked: "1" }));
+      actions.appendChild(picked);
+    } else {
+      const restore = el("button", "ghost small", "恢复待取");
+      restore.type = "button";
+      restore.addEventListener("click", () => act("/api/pick", { id: item.id, picked: "0" }));
+      actions.appendChild(restore);
+    }
+    const del = el("button", "danger small", "删除");
+    del.type = "button";
+    del.addEventListener("click", () => {
+      if (!confirm("删除这条取件码？")) return;
+      act("/api/delete", { id: item.id });
+    });
+    actions.appendChild(del);
+
+    row.appendChild(main);
+    row.appendChild(actions);
+    return row;
+  }
+
+  function render(data) {
+    const codes = Array.isArray(data.codes) ? data.codes : [];
+    const pending = codes.filter((x) => x.status === 0)
+                         .sort((a, b) => (b.created || 0) - (a.created || 0) || b.id - a.id);
+    const picked = codes.filter((x) => x.status === 1)
+                        .sort((a, b) => (b.created || 0) - (a.created || 0) || b.id - a.id);
+
+    pendingList.replaceChildren();
+    pickedList.replaceChildren();
+    pendingCount.textContent = pending.length + " 条";
+
+    if (!pending.length) {
+      pendingList.appendChild(el("div", "empty", "暂无待取件码。上面添加一条，或用推送接口发一条。"));
+    } else {
+      pending.forEach((item, index) => pendingList.appendChild(renderItem(item, index === 0)));
+    }
+
+    if (!picked.length) {
+      pickedList.appendChild(el("div", "empty", "还没有已取记录。"));
+    } else {
+      picked.forEach((item) => pickedList.appendChild(renderItem(item, false)));
+    }
+
+    $("clearBtn").disabled = picked.length === 0;
+  }
+
+  async function load() {
+    if (loading) return;
+    loading = true;
+    try {
+      const data = await api("/api/codes");
+      render(data);
+    } catch (error) {
+      showToast("读取失败：" + error.message, true);
+    } finally {
+      loading = false;
+    }
+  }
+
+  async function act(path, data) {
+    try {
+      await api(path, data);
+      await load();
+    } catch (error) {
+      showToast("操作失败：" + error.message, true);
+    }
+  }
+
+  $("addForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const btn = $("addBtn");
+    const code = $("code").value.trim();
+    if (!code) return;
+
+    btn.disabled = true;
+    try {
+      await api("/api/add", {
+        code,
+        station: event.target.station.value.trim(),
+        phone: event.target.phone.value.trim(),
+      });
+      $("code").value = "";
+      event.target.station.value = "";
+      event.target.phone.value = "";
+      $("code").focus();
+      showToast("已添加，墨水屏开始刷新");
+      await load();
+    } catch (error) {
+      showToast("添加失败：" + error.message, true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $("clearBtn").addEventListener("click", async () => {
+    if (!confirm("清空所有已取记录？")) return;
+    await act("/api/clear_picked", {});
+  });
+
+  load();
+  setInterval(() => {
+    if (!document.hidden) load();
+  }, 5000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) load();
+  });
+})();
+</script>
+</body>
+</html>
